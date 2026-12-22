@@ -31,7 +31,6 @@
 <label style="color:#7a2fb0"><input type="checkbox" id="l3" style="accent-color:#7a2fb0">חשמל</label>
 <label style="color:#4a5a64"><input type="checkbox" id="l4" checked style="accent-color:#4a5a64">קירות היחידה</label>
 <label style="color:#0f5e7a"><input type="checkbox" id="lm" checked style="accent-color:#0f5e7a">מידות</label>
-<label style="color:#2e7038"><input type="checkbox" id="lh" checked style="accent-color:#2e7038">גבהים</label>
 <b class="f">ריהוט לפי חדרים</b>
 <label><input type="checkbox" id="f0" checked style="accent-color:#0f5e7a">מטבח וכביסה</label>
 <label><input type="checkbox" id="f1" checked style="accent-color:#0f5e7a">סלון</label>
@@ -208,14 +207,13 @@ function walls(){for(const w of cut){let up;if(isFull)up=true;else if(topView||!
 function setW(f){isFull=f;full.forEach(q=>q.visible=f);B.W.textContent=f?'קירות נמוכים':'קירות מלאים'}
 const ck=[0,1,2,3,4].map(i=>document.getElementById('l'+i));
 const rk=[0,1,2,3].map(i=>document.getElementById('f'+i)),UN=[4,6,7,8,9].map(i=>G[i]);
-const cm=document.getElementById('lm');if(location.hash.includes('M0'))cm.checked=false;
-const ch=document.getElementById('lh');if(innerWidth<innerHeight||location.hash.includes('H0'))ch.checked=false;
-function dims(){G[5].visible=G[10].visible=cm.checked;G[11].visible=ch.checked&&!topView;[...G[5].children,...G[11].children].forEach(o=>o.visible=(o.userData.need||[]).every(k=>G[k].visible))}
+const cm=document.getElementById('lm');if(innerWidth<innerHeight||location.hash.includes('M0'))cm.checked=false;
+function dims(){G[5].visible=G[10].visible=cm.checked;G[11].visible=cm.checked&&!topView;[...G[5].children,...G[11].children].forEach(o=>o.visible=(o.userData.need||[]).every(k=>G[k].visible))}
 const mats=new Set();UN.forEach(g=>g.traverse(o=>{if(o.isMesh)mats.add(o.material)}));const base=new Map([...mats].map(m=>[m,[m.opacity,m.transparent]]));
 function layers(){const on=ck.map(c=>c.checked),inst=on[1]||on[2]||on[3];on.forEach((o,i)=>G[i].visible=o);rk.forEach((c,i)=>G[6+i].visible=c.checked);dims();
  floor.material.opacity=inst?.35:1;floor.material.depthWrite=!inst;floor.castShadow=!inst;ground.material.opacity=on[2]?.25:1;ground.material.depthWrite=!on[2];
  mats.forEach(m=>{const[b,tr]=base.get(m);m.transparent=inst||tr;m.opacity=inst?Math.min(b,.2):b;m.depthWrite=!inst&&!tr;m.needsUpdate=true});UN.forEach(g=>g.traverse(o=>{if(o.isMesh)o.castShadow=!inst&&!base.get(o.material)[1];if(o.isSprite)o.material.opacity=inst?.55:1}))}
-[1,2,3].forEach(i=>G[i].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false}));[...ck,...rk,cm,ch].forEach(c=>c.onchange=layers);{const m=location.hash.match(/F([01]{4})/);if(m)rk.forEach((c,i)=>c.checked=m[1][i]==='1')}{const m=location.hash.match(/L([01]{5})/);if(m)ck.forEach((c,i)=>c.checked=m[1][i]==='1')}
+[1,2,3].forEach(i=>G[i].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false}));[...ck,...rk,cm].forEach(c=>c.onchange=layers);{const m=location.hash.match(/F([01]{4})/);if(m)rk.forEach((c,i)=>c.checked=m[1][i]==='1')}{const m=location.hash.match(/L([01]{5})/);if(m)ck.forEach((c,i)=>c.checked=m[1][i]==='1')}
 function view(t,bath=false,back=false){topView=t;const asp=innerWidth/innerHeight,port=asp<1,small=port?1.75:innerHeight<480?1.45:1;sc.traverse(o=>{if(o.isSprite){o.userData.s??=o.scale.clone();o.scale.copy(o.userData.s).multiplyScalar(small);o.visible=small===1||o.userData.s.y>=.2}});cam.fov=t?14:40;if(port)cam.setViewOffset(innerWidth,innerHeight,0,-Math.round(innerHeight*.075),innerWidth,innerHeight);else cam.clearViewOffset();cam.updateProjectionMatrix();
  if(t){const q=port?Math.max(1.12,1.0/asp):Math.max(1,1.4/asp);ctl.target.set(port?1.55:1.7,0,-3.35);cam.position.set(port?1.55:1.7,36.5*q,-3.34)}
  else if(port){const D=Math.max(13,8.9/(.728*asp)),w=new THREE.Vector3(-.12,.82,-.56).normalize().multiplyScalar(D);ctl.target.set(2.0,.2,-3.3);cam.position.copy(ctl.target).add(w)}
