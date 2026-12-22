@@ -31,6 +31,7 @@
 <label style="color:#7a2fb0"><input type="checkbox" id="l3" style="accent-color:#7a2fb0">חשמל</label>
 <label style="color:#4a5a64"><input type="checkbox" id="l4" checked style="accent-color:#4a5a64">קירות היחידה</label>
 <label style="color:#0f5e7a"><input type="checkbox" id="lm" checked style="accent-color:#0f5e7a">מידות</label>
+<label style="color:#2e7038"><input type="checkbox" id="lh" checked style="accent-color:#2e7038">גבהים</label>
 <b class="f">ריהוט לפי חדרים</b>
 <label><input type="checkbox" id="f0" checked style="accent-color:#0f5e7a">מטבח וכביסה</label>
 <label><input type="checkbox" id="f1" checked style="accent-color:#0f5e7a">סלון</label>
@@ -56,8 +57,8 @@ const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-3,12,-9);su
 Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;sc.add(sun,sun.target);
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
 const v=(x,y,h=0)=>new THREE.Vector3(x,h,-y);
-// 0 site 1 water 2 sewer 3 electricity 4 walls 5 inner measures 6 kitchen 7 living 8 bedroom 9 bathroom 10 outer measures
-const G=[0,1,2,3,4,5,6,7,8,9,10].map(()=>{const g=new THREE.Group();sc.add(g);return g});let cur=G[0];
+// 0 site 1 water 2 sewer 3 electricity 4 walls 5 inner measures 6 kitchen 7 living 8 bedroom 9 bathroom 10 outer measures 11 heights
+const G=[0,1,2,3,4,5,6,7,8,9,10,11].map(()=>{const g=new THREE.Group();sc.add(g);return g});let cur=G[0];
 function add(g,m){const q=new THREE.Mesh(g,m);q.castShadow=q.receiveShadow=true;cur.add(q);return q}
 function prism(pts,h1,h2,m){const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));const g=new THREE.ExtrudeGeometry(s,{depth:h2-h1,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,h1,0);return add(g,m)}
 const box=(x1,y1,x2,y2,h1,h2,m)=>prism([[x1,y1],[x2,y1],[x2,y2],[x1,y2]],h1,h2,m);
@@ -120,9 +121,11 @@ for(const hh of[.45,1.30]){const q=add(new THREE.CylinderGeometry(.18,.18,.03,40
 wE.full.push(box(4.125,2.45,4.755,3.75,1.90,2.48,white));
 cur=G[7];// living: TV on the new wall, sideboard, table, sofa facing it
 nb(1.03,2.27,.105,.15,.75,1.45,dark);nb(.95,2.35,.105,.40,.25,.60,wood);
-// sofa 180x80, side table 45x45: the way from the door to the kitchen stays free
+// sofa 180x80: the way from the door to the kitchen stays free
 box(.93,3.42,2.37,4.01,.005,.42,fab);box(.75,3.21,2.55,3.43,.005,.82,fab2);box(.75,3.43,.94,4.01,.005,.60,fab2);box(2.36,3.43,2.55,4.01,.005,.60,fab2);
-box(2.58,3.26,3.03,3.71,.005,.45,wood);
+
+// nest of two coffee tables, 50x50x48 and 42x42x41; the small one slides under the large one
+for(const[x,y,s,t]of[[1.38,4.36,.50,.48],[1.68,4.40,.42,.41]]){box(x,y,x+s,y+s,t-.03,t,wood);for(const[a,b]of[[0,0],[s-.035,0],[0,s-.035],[s-.035,s-.035]])box(x+a,y+b,x+a+.035,y+b+.035,.005,t-.03,wood)}
 wI.full.push(box(.004,3.10,.20,4.00,2.15,2.45,M(0xe9eef0)));
 cur=G[8];// bed: mattress 140x190, frame 150x200, head on the safe-room wall; one short shelf beside the safe-room window, above head height; on each side a flat wall light, a switch and sockets
 box(.065,1.11,2.0,2.61,.005,.30,wood);box(.066,1.16,1.98,2.56,.30,.52,M(0xe9e4da));box(.004,1.11,.06,2.61,.005,.93,M(0xa88a68));
@@ -139,7 +142,7 @@ cyl(3.26,.155,.84,1.08,.014,.014,chr);box(3.248,.155,3.272,.29,1.06,1.08,chr);wS
 // shower 90x120: tray, drain, glass, 60 entry from the west, mixer and head
 box(3.86,.105,4.755,1.295,.005,.05,M(0xdfeaf0));cyl(4.31,.7,.05,.055,.05,.05,chr);box(3.86,1.295,4.755,1.305,.05,2.0,gls());box(3.86,.105,3.87,.70,.05,2.0,gls());
 cyl(4.31,.14,1.0,2.1,.012,.012,chr);box(4.30,.13,4.32,.43,2.09,2.11,chr);cyl(4.31,.43,2.06,2.09,.11,.11,chr);box(4.21,.105,4.41,.175,1.05,1.11,chr);
-for(const[nm,x,y,hh,z,rm]of[['ארון 2.60',1.3,.40,1.5,.22,8],['מיטה 140×190',1.42,1.8,.66,.22,8],['מדף עליון',.15,2.83,2.05,.18,8],['ספה',1.65,3.68,.6,.23,7],['שולחן',2.80,3.49,.6,.19,7],['טלוויזיה 55״',1.65,5.75,1.6,.21,7],['מקרר',4.4,3.46,2.0,.21,6],['מייבש',4.4,2.92,1.84,.2,6],['מכונת כביסה',4.05,2.55,.62,.2,6],['כיור',4.4,4.82,1.0,.21,6],['מיקרו',4.5,5.64,1.32,.2,6],['כיריים ותנור',3.7,5.6,1.05,.21,6],['ארונות עליונים',4.5,4.6,2.3,.2,6],['מקלחת',4.31,.7,.2,.21,9],['ארון כיור',3.26,.36,1.2,.21,9],['אסלה',4.38,1.75,.6,.21,9]]){cur=G[rm];label(nm,x,y,hh,z)}cur=G[4];
+for(const[nm,x,y,hh,z,rm]of[['ארון 2.60',1.3,.40,1.5,.22,8],['מיטה 140×190',1.42,1.8,.66,.22,8],['מדף עליון',.15,2.83,2.05,.18,8],['שולחנות קפה',1.75,4.62,.6,.19,7],['ספה',1.65,3.68,.6,.23,7],['טלוויזיה 55״',2.15,5.75,.78,.21,7],['מקרר',4.4,3.46,2.0,.21,6],['מייבש',4.4,2.92,1.84,.2,6],['מכונת כביסה',4.05,2.55,.62,.2,6],['כיור',4.4,4.82,1.0,.21,6],['מיקרו',4.5,5.64,1.32,.2,6],['כיריים ותנור',3.7,5.6,1.05,.21,6],['ארונות עליונים',4.5,4.6,2.3,.2,6],['מקלחת',4.31,.7,.2,.21,9],['ארון כיור',3.26,.36,1.2,.21,9],['אסלה',4.38,1.75,.6,.21,9]]){cur=G[rm];label(nm,x,y,hh,z)}cur=G[4];
 // solar boiler above the roof, only with full walls
 {const q=add(new THREE.CylinderGeometry(.22,.22,1,32),M(0xf0f0f0));q.rotation.x=Math.PI/2;q.position.copy(v(.3,1.4,2.95));full.push(q)}
 const gl=new THREE.MeshStandardMaterial({color:0x7cc3de,emissive:0x2b6f8a,emissiveIntensity:.25});
@@ -157,9 +160,15 @@ for(const[w,p,q,x,o,nm,lx,ly]of[[wS,[0,0],[S,0],'4.86',[0,-.5],'גדר שכני�
  cur=G[10];w.low.push(...capt(()=>dim([p[0]+o[0],p[1]+o[1]],[q[0]+o[0],q[1]+o[1]],x)));cur=G[0];w.low.push(...capt(()=>label(nm,lx,ly,1.35,.26)));
  cur=G[10];DH=2.56;w.full.push(...capt(()=>dim([p[0]+o[0]*.2,p[1]+o[1]*.2],[q[0]+o[0]*.2,q[1]+o[1]*.2],x)));DH=0;cur=G[0];w.full.push(...capt(()=>label(nm,lx,ly,2.85,.26)))}cur=G[10];dim([-.38,3.05],[-.38,W],'1.48',F,.26);dim(at(0,.45),at(N,.45),'4.58');
 dim([-.32,W],[P[0]-.32,P[1]],'1.38','#c2410c',.34);
-cur=G[5];const need=(rm,f)=>capt(f).forEach(o=>o.userData.need=rm);need([8],()=>{dim([1.5,.51],[1.5,1.11],'0.60',F,.2);dim([2.0,2.25],[2.66,2.25],'0.66',F,.2)});need([7],()=>dim([2.71,2.4],[2.71,3.21],'0.81',F,.2));need([7,8],()=>dim([1.5,2.61],[1.5,3.21],'0.60',F,.2));need([6,7],()=>dim([3.03,3.45],[4.11,3.45],'1.08',F,.2));
-{const yy=at((1.35-P[0])/t[0],-.40)[1];need([7],()=>dim([1.35,4.01],[1.35,yy],(yy-4.01).toFixed(2),F,.2))}
+cur=G[5];const need=(rm,f)=>capt(f).forEach(o=>o.userData.need=rm);need([8],()=>{dim([1.5,.51],[1.5,1.11],'0.60',F,.2);dim([2.0,2.25],[2.66,2.25],'0.66',F,.2)});need([7],()=>dim([2.71,2.4],[2.71,3.21],'0.81',F,.2));need([7,8],()=>dim([1.5,2.61],[1.5,3.21],'0.60',F,.2));need([6,7],()=>dim([2.55,3.45],[4.11,3.45],'1.56',F,.2));
+{const yy=at((1.42-P[0])/t[0],-.40)[1];need([7],()=>dim([1.42,4.86],[1.42,yy],(yy-4.86).toFixed(2),F,.2))}
 need([9],()=>label('חדר רחצה 2.00×2.20',3.35,1.25,.15,.2,F));
+cur=G[11];{const C='#2e7038',vr=(x,y,a,b)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,b-a,8),new THREE.MeshBasicMaterial({color:C,depthTest:false,transparent:true}));m.renderOrder=8;m.position.copy(v(x,y,(a+b)/2));cur.add(m);DH=a-.02;rod([x-.1,y],[x+.1,y],C);DH=b-.02;rod([x-.1,y],[x+.1,y],C);DH=0};
+need([4],()=>{vr(2.71,2.46,0,2.5);label('גובה פנים 2.50',2.71,2.46,1.75,.22,C);label('1.90 עד 2.40',4.81,1.2,1.93,.19,C);label('1.90 עד 2.40',1.65,5.92,1.91,.19,C);label('גובה 2.05',-1.35,5.35,.42,.22,C)});
+need([6],()=>{label('1.45 עד 2.48',4.5,4.6,2.05,.19,C);label('משטח 0.90',4.2,4.2,.85,.19,C);label('קולט 1.55',3.7,5.6,1.62,.19,C)});
+need([7],()=>{label('0.82',1.65,3.68,.34,.19,C);label('0.48',1.75,4.62,.34,.19,C);label('0.75 עד 1.45',2.15,5.75,.53,.19,C)});
+need([8],()=>{label('2.40',1.3,.40,1.22,.2,C);label('0.52',1.42,1.8,.38,.19,C);label('1.90',.15,2.83,1.78,.19,C)});
+need([9],()=>{label('2.06',4.31,.43,2.25,.19,C);label('0.84',3.26,.36,.95,.19,C)})}
 cur=G[0];label('ממ״ד',-.8,1.5,1.35,.34);label('כניסה לבית',-1.05,MM+.6,.12,.26);label('מדרגות',...at(N-1.2,.85),.8,.28);
 // ---- installations -------------------------------------------------
 function pipe(pts,rad,c){const m=new THREE.MeshStandardMaterial({color:c,roughness:.5,emissive:c,emissiveIntensity:.25});for(let i=0;i<pts.length;i++){const A=v(...pts[i]);const s=add(new THREE.SphereGeometry(rad,14,10),m);s.position.copy(A);if(i){const B=v(...pts[i-1]),l=A.distanceTo(B);if(l<1e-4)continue;const q=add(new THREE.CylinderGeometry(rad,rad,l,14),m);q.position.copy(A).add(B).multiplyScalar(.5);q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),A.clone().sub(B).normalize())}}}
@@ -200,12 +209,13 @@ function setW(f){isFull=f;full.forEach(q=>q.visible=f);B.W.textContent=f?'קיר
 const ck=[0,1,2,3,4].map(i=>document.getElementById('l'+i));
 const rk=[0,1,2,3].map(i=>document.getElementById('f'+i)),UN=[4,6,7,8,9].map(i=>G[i]);
 const cm=document.getElementById('lm');if(location.hash.includes('M0'))cm.checked=false;
-function dims(){G[5].visible=G[10].visible=cm.checked;G[5].children.forEach(o=>o.visible=(o.userData.need||[]).every(k=>G[k].visible))}
+const ch=document.getElementById('lh');if(innerWidth<innerHeight||location.hash.includes('H0'))ch.checked=false;
+function dims(){G[5].visible=G[10].visible=cm.checked;G[11].visible=ch.checked&&!topView;[...G[5].children,...G[11].children].forEach(o=>o.visible=(o.userData.need||[]).every(k=>G[k].visible))}
 const mats=new Set();UN.forEach(g=>g.traverse(o=>{if(o.isMesh)mats.add(o.material)}));const base=new Map([...mats].map(m=>[m,[m.opacity,m.transparent]]));
 function layers(){const on=ck.map(c=>c.checked),inst=on[1]||on[2]||on[3];on.forEach((o,i)=>G[i].visible=o);rk.forEach((c,i)=>G[6+i].visible=c.checked);dims();
  floor.material.opacity=inst?.35:1;floor.material.depthWrite=!inst;floor.castShadow=!inst;ground.material.opacity=on[2]?.25:1;ground.material.depthWrite=!on[2];
  mats.forEach(m=>{const[b,tr]=base.get(m);m.transparent=inst||tr;m.opacity=inst?Math.min(b,.2):b;m.depthWrite=!inst&&!tr;m.needsUpdate=true});UN.forEach(g=>g.traverse(o=>{if(o.isMesh)o.castShadow=!inst&&!base.get(o.material)[1];if(o.isSprite)o.material.opacity=inst?.55:1}))}
-[1,2,3].forEach(i=>G[i].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false}));[...ck,...rk,cm].forEach(c=>c.onchange=layers);{const m=location.hash.match(/F([01]{4})/);if(m)rk.forEach((c,i)=>c.checked=m[1][i]==='1')}{const m=location.hash.match(/L([01]{5})/);if(m)ck.forEach((c,i)=>c.checked=m[1][i]==='1')}
+[1,2,3].forEach(i=>G[i].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false}));[...ck,...rk,cm,ch].forEach(c=>c.onchange=layers);{const m=location.hash.match(/F([01]{4})/);if(m)rk.forEach((c,i)=>c.checked=m[1][i]==='1')}{const m=location.hash.match(/L([01]{5})/);if(m)ck.forEach((c,i)=>c.checked=m[1][i]==='1')}
 function view(t,bath=false,back=false){topView=t;const asp=innerWidth/innerHeight,port=asp<1,small=port?1.75:innerHeight<480?1.45:1;sc.traverse(o=>{if(o.isSprite){o.userData.s??=o.scale.clone();o.scale.copy(o.userData.s).multiplyScalar(small);o.visible=small===1||o.userData.s.y>=.2}});cam.fov=t?14:40;if(port)cam.setViewOffset(innerWidth,innerHeight,0,-Math.round(innerHeight*.075),innerWidth,innerHeight);else cam.clearViewOffset();cam.updateProjectionMatrix();
  if(t){const q=port?Math.max(1.12,1.0/asp):Math.max(1,1.4/asp);ctl.target.set(port?1.55:1.7,0,-3.35);cam.position.set(port?1.55:1.7,36.5*q,-3.34)}
  else if(port){const D=Math.max(13,8.9/(.728*asp)),w=new THREE.Vector3(-.12,.82,-.56).normalize().multiplyScalar(D);ctl.target.set(2.0,.2,-3.3);cam.position.copy(ctl.target).add(w)}
