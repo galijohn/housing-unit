@@ -161,7 +161,10 @@ cur=G[0];{const wm=M(0xc2410c);wH.full.push(box(-.06,1.05,.02,2.05,1.0,2.0,wm));
 {const tilt=(q,min)=>{const p=q.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>min)p.setY(i,p.getY(i)+(S-.1-p.getX(i))*.07);p.needsUpdate=true;q.geometry.computeVertexNormals();full.push(q);return q};
 const roof=tilt(prism([[0,0],[S+.03,0],[S+.03,E],P,[0,W]],2.62,2.72,M(0xf3dcb4,{transparent:true,opacity:.3,depthWrite:false})),0);roof.castShadow=false;
 for(const p of[R(0,0,S-.1,.1),R(S-.1,0,S,E-.1),[at(0,-.1),at(N-.1,-.1),at(N-.1,0),at(0,0)],R(-.1,MM,0,W)])tilt(prism(p,2.5,2.62,nw),2.6);
-full.push(box(S+.02,0,S+.14,E,2.48,2.61,M(0x8fa3ad)));full.push(box(S+.03,E-.1,S+.11,E-.02,0,2.48,M(0x8fa3ad)))}
+const gc=0x2f5f7a;full.push(box(S+.02,0,S+.14,E+.02,2.48,2.61,M(gc)));
+// downpipe: down the corner, under the window along the top of the stair wall, and to the ground before the first step
+full.push(...capt(()=>pipe([[S+.08,E-.02,2.50],[S+.08,E+.08,2.42],[...at(N-.04,.07),2.36],[...at(N-.04,.07),1.34],[...at(2.03,.07),1.27],[...at(2.03,.21),1.22],[...at(2.03,.21),.03]],.04,gc)));
+full.push(...capt(()=>{label('מרזב',S+.1,3.4,2.80,.26,'#1f4f69');label('ירידת מרזב',...at(1.75,.5),.55,.24,'#1f4f69')}))}
 cur=G[0];// dimensions
 const F='#0F5E7A';
 // the two far measures sit on top of a standing wall, or on the ground when the wall is lowered
