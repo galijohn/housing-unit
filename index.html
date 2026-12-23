@@ -25,7 +25,7 @@
  }
  @media (max-height:480px){.hud p{display:none}.lay{top:36px}}
 </style></head><body><canvas id="c"></canvas>
-<div class="hud"><h1>יחידת דיור</h1><p>עודכן 22/12/2026 · מידות במטרים · אזור המדרגות טרם נמדד סופית · תוואי הצנרת והחשמל להמחשה, לא לביצוע</p></div>
+<div class="hud"><h1>יחידת דיור</h1><p>עודכן 23/12/2026 · מידות במטרים · אזור המדרגות טרם נמדד סופית · תוואי הצנרת והחשמל להמחשה, לא לביצוע</p></div>
 <div class="lay"><b>שכבות</b>
 <label style="color:#6b5836"><input type="checkbox" id="l0" checked style="accent-color:#8a7347">שטח</label>
 <label style="color:#1769c2"><input type="checkbox" id="l1" style="accent-color:#1769c2">מים</label>
@@ -159,7 +159,9 @@ wN.full.push(nb(.70,2.60,-.005,.165,1.90,2.40,frm),nb(.75,2.55,-.013,.173,1.95,2
 cur=G[0];{const wm=M(0xc2410c);wH.full.push(box(-.06,1.05,.02,2.05,1.0,2.0,wm));wH.low.push(box(-.2,1.05,.02,2.05,CUT+.003,CUT+.035,wm));label('חלון סגור, עד בדיקה',-.5,.5,1.4,.2,'#c2410c')}cur=G[4];
 // panel roof 10 cm, 7% down from the house to the street; 12 cm above the gypsum ceiling at the low side; gutter above the street fence
 {const tilt=(q,min)=>{const p=q.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>min)p.setY(i,p.getY(i)+(S-.1-p.getX(i))*.07);p.needsUpdate=true;q.geometry.computeVertexNormals();full.push(q);return q};
-const roof=tilt(prism([[0,0],[S+.03,0],[S+.03,E],P,[0,W]],2.62,2.72,M(0xf3dcb4,{transparent:true,opacity:.3,depthWrite:false})),0);roof.castShadow=false;
+// closing pieces: over the entrance, and between the top of the safe room (height not measured) and the roof
+{const l=Math.hypot(P[0],P[1]-W),i=[(P[1]-W)/l*.1,-P[0]/l*.1];tilt(prism([[0,W],[i[0],W+i[1]],[P[0]+i[0],P[1]+i[1]],P],2.05,2.62,nw),2.6);tilt(prism(R(-.1,0,0,MM),2.6,2.62,nw),2.61)}
+const roof=tilt(prism([[-.1,0],[S+.03,0],[S+.03,E],P,[0,W],[-.1,W]],2.62,2.72,M(0xf3dcb4,{transparent:true,opacity:.3,depthWrite:false})),0);roof.castShadow=false;
 for(const p of[R(0,0,S-.1,.1),R(S-.1,0,S,E-.1),[at(0,-.1),at(N-.1,-.1),at(N-.1,0),at(0,0)],R(-.1,MM,0,W)])tilt(prism(p,2.5,2.62,nw),2.6);
 const gc=0x2f5f7a;full.push(box(S+.02,0,S+.14,E+.02,2.48,2.61,M(gc)));
 // downpipe: down the corner, under the window along the top of the stair wall, and to the ground before the first step
